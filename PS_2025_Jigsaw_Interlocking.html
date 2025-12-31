@@ -1,0 +1,1446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Professional Services 2025 - Jigsaw Puzzle Game</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&family=Playfair+Display:ital,wght@0,700;1,400&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+        
+        /* Animated background particles */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 0;
+        }
+        
+        .particle {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 50%;
+            animation: float 15s infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(-100vh) rotate(720deg); opacity: 0; }
+        }
+        
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 1500px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        /* Header */
+        .header {
+            text-align: center;
+            padding: 20px 0;
+            animation: slideDown 0.8s ease-out;
+        }
+        
+        @keyframes slideDown {
+            from { transform: translateY(-50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        .header h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.8rem;
+            background: linear-gradient(135deg, #FFB5B5, #FFDAB9, #FFE5B4, #B5EAD7, #BFDFFF, #E0BBE4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px;
+        }
+        
+        .header p {
+            color: rgba(255,255,255,0.7);
+            font-size: 1rem;
+        }
+        
+        /* Stats Bar */
+        .stats-bar {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            padding: 15px;
+            margin-bottom: 15px;
+            animation: fadeIn 1s ease-out 0.3s both;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .stat {
+            text-align: center;
+            color: white;
+        }
+        
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #B5EAD7;
+        }
+        
+        .stat-label {
+            font-size: 0.75rem;
+            color: rgba(255,255,255,0.6);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .timer {
+            font-variant-numeric: tabular-nums;
+        }
+        
+        /* Progress bar */
+        .progress-container {
+            width: 100%;
+            max-width: 400px;
+            margin: 0 auto 15px;
+        }
+        
+        .progress-bar {
+            height: 8px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2, #f093fb);
+            border-radius: 4px;
+            transition: width 0.5s ease;
+            width: 0%;
+        }
+        
+        .progress-text {
+            text-align: center;
+            color: rgba(255,255,255,0.6);
+            font-size: 0.8rem;
+            margin-top: 6px;
+        }
+        
+        /* Game Area */
+        .game-container {
+            display: flex;
+            gap: 30px;
+            justify-content: center;
+            flex-wrap: wrap;
+            animation: fadeIn 1s ease-out 0.5s both;
+        }
+        
+        /* Puzzle Board */
+        .puzzle-board {
+            width: 720px;
+            height: 540px;
+            background: rgba(255,255,255,0.03);
+            border-radius: 24px;
+            border: 2px dashed rgba(255,255,255,0.15);
+            position: relative;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3), inset 0 0 100px rgba(255,255,255,0.02);
+            overflow: visible;
+        }
+        
+        /* Slot outlines on board */
+        .slot-outline {
+            position: absolute;
+            opacity: 0.15;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+        
+        .slot-outline.highlight {
+            opacity: 0.5;
+            filter: drop-shadow(0 0 10px rgba(181, 234, 215, 0.8));
+        }
+        
+        /* Drop zones */
+        .drop-zone {
+            position: absolute;
+            z-index: 1;
+        }
+        
+        .drop-zone.highlight {
+            background: rgba(181, 234, 215, 0.1);
+            border-radius: 8px;
+        }
+        
+        /* Pieces Tray */
+        .pieces-tray {
+            width: 400px;
+            min-height: 540px;
+            background: rgba(255,255,255,0.03);
+            border-radius: 24px;
+            padding: 20px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .tray-header {
+            text-align: center;
+            color: white;
+            margin-bottom: 15px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .tray-header h3 {
+            font-size: 1.1rem;
+            margin-bottom: 4px;
+        }
+        
+        .tray-header p {
+            font-size: 0.8rem;
+            color: rgba(255,255,255,0.5);
+        }
+        
+        .pieces-area {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: center;
+            padding: 10px;
+        }
+        
+        /* Puzzle Pieces */
+        .puzzle-piece {
+            position: absolute;
+            cursor: grab;
+            transition: filter 0.2s ease, transform 0.1s ease;
+            user-select: none;
+            z-index: 10;
+        }
+        
+        .puzzle-piece:hover {
+            filter: brightness(1.1) drop-shadow(0 10px 30px rgba(0,0,0,0.5));
+            z-index: 100;
+        }
+        
+        .puzzle-piece.dragging {
+            cursor: grabbing;
+            z-index: 1000;
+            filter: brightness(1.15) drop-shadow(0 20px 40px rgba(0,0,0,0.6));
+        }
+        
+        .puzzle-piece.placed {
+            cursor: default;
+            animation: snapIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 5;
+        }
+        
+        .puzzle-piece.in-tray {
+            position: relative;
+        }
+        
+        @keyframes snapIn {
+            0% { transform: scale(1.15); }
+            50% { transform: scale(0.95); }
+            100% { transform: scale(1); }
+        }
+        
+        /* SVG piece styling */
+        .piece-svg {
+            width: 100%;
+            height: 100%;
+            filter: drop-shadow(3px 3px 5px rgba(0,0,0,0.4));
+        }
+        
+        .piece-content {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+            color: white;
+        }
+        
+        .piece-label {
+            font-size: 0.6rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 4px;
+            opacity: 0.9;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+        }
+        
+        .piece-value {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.6rem;
+            font-weight: 700;
+            line-height: 1.1;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .piece-sub {
+            font-size: 0.65rem;
+            margin-top: 4px;
+            opacity: 0.9;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+        }
+        
+        /* Health indicators */
+        .health-indicators {
+            display: flex;
+            gap: 6px;
+            margin-top: 6px;
+        }
+        
+        .health-dot {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .health-dot span:first-child {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.7rem;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+        }
+        
+        .health-dot span:last-child {
+            font-size: 0.45rem;
+            margin-top: 2px;
+            font-weight: 600;
+        }
+        
+        .health-green span:first-child { background: #48BB78; color: white; }
+        .health-yellow span:first-child { background: #ECC94B; color: white; }
+        .health-orange span:first-child { background: #ED8936; color: white; }
+        
+        /* Initiative grid */
+        .initiative-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4px;
+            margin-top: 6px;
+            width: 100%;
+        }
+        
+        .initiative-item {
+            background: rgba(255,255,255,0.25);
+            padding: 3px 6px;
+            border-radius: 4px;
+            font-size: 0.5rem;
+        }
+        
+        .initiative-item strong {
+            font-size: 0.8rem;
+            display: block;
+        }
+        
+        /* Customer grid */
+        .customer-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 3px;
+            justify-content: center;
+            margin-top: 5px;
+        }
+        
+        .customer-tag {
+            background: rgba(255,255,255,0.25);
+            padding: 2px 5px;
+            border-radius: 3px;
+            font-size: 0.45rem;
+            font-weight: 600;
+        }
+        
+        /* Buttons */
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 25px;
+        }
+        
+        .btn {
+            padding: 12px 28px;
+            border: none;
+            border-radius: 50px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.5);
+        }
+        
+        .btn-secondary {
+            background: rgba(255,255,255,0.1);
+            color: white;
+            border: 2px solid rgba(255,255,255,0.3);
+        }
+        
+        .btn-secondary:hover {
+            background: rgba(255,255,255,0.2);
+            transform: translateY(-3px);
+        }
+        
+        /* Victory Overlay */
+        .victory-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.9);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            flex-direction: column;
+        }
+        
+        .victory-overlay.show {
+            display: flex;
+            animation: fadeIn 0.5s ease-out;
+        }
+        
+        .victory-content {
+            text-align: center;
+            animation: victoryPop 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        
+        @keyframes victoryPop {
+            0% { transform: scale(0); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        
+        .victory-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 3.5rem;
+            background: linear-gradient(135deg, #FFD700, #FFA500, #FF6347);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 15px;
+        }
+        
+        .victory-subtitle {
+            color: rgba(255,255,255,0.8);
+            font-size: 1.3rem;
+            margin-bottom: 25px;
+        }
+        
+        .victory-stats {
+            color: white;
+            font-size: 1.1rem;
+            margin-bottom: 35px;
+        }
+        
+        /* Confetti */
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            top: -10px;
+            animation: confettiFall 3s linear forwards;
+            z-index: 3000;
+        }
+        
+        @keyframes confettiFall {
+            to {
+                transform: translateY(100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+        
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .game-container {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .puzzle-board {
+                width: 600px;
+                height: 450px;
+            }
+            
+            .pieces-tray {
+                width: 600px;
+                min-height: auto;
+            }
+        }
+        
+        @media (max-width: 650px) {
+            .puzzle-board {
+                width: 95vw;
+                height: 71.25vw;
+            }
+            
+            .pieces-tray {
+                width: 95vw;
+            }
+            
+            .header h1 {
+                font-size: 1.8rem;
+            }
+            
+            .stats-bar {
+                gap: 20px;
+            }
+            
+            .stat-value {
+                font-size: 1.4rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated Particles Background -->
+    <div class="particles" id="particles"></div>
+    
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>🧩 Professional Services 2025</h1>
+            <p>Match the interlocking pieces to reveal the Year in Review!</p>
+        </div>
+        
+        <!-- Stats Bar -->
+        <div class="stats-bar">
+            <div class="stat">
+                <div class="stat-value" id="pieces-placed">0</div>
+                <div class="stat-label">Pieces Placed</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value timer" id="timer">00:00</div>
+                <div class="stat-label">Time</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value">12</div>
+                <div class="stat-label">Total Pieces</div>
+            </div>
+        </div>
+        
+        <!-- Progress Bar -->
+        <div class="progress-container">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress-fill"></div>
+            </div>
+            <div class="progress-text" id="progress-text">0% Complete</div>
+        </div>
+        
+        <!-- Game Container -->
+        <div class="game-container">
+            <!-- Puzzle Board -->
+            <div class="puzzle-board" id="puzzle-board">
+                <!-- SVG definitions for piece shapes -->
+                <svg width="0" height="0" style="position:absolute;">
+                    <defs id="piece-defs"></defs>
+                </svg>
+            </div>
+            
+            <!-- Pieces Tray -->
+            <div class="pieces-tray">
+                <div class="tray-header">
+                    <h3>📦 Puzzle Pieces</h3>
+                    <p>Match the tabs and blanks to find where each piece fits!</p>
+                </div>
+                <div class="pieces-area" id="pieces-area">
+                    <!-- Pieces will be generated by JS -->
+                </div>
+            </div>
+        </div>
+        
+        <!-- Controls -->
+        <div class="controls">
+            <button class="btn btn-secondary" onclick="shufflePieces()">🔀 Shuffle</button>
+            <button class="btn btn-primary" onclick="resetGame()">🔄 New Game</button>
+            <button class="btn btn-secondary" onclick="showHint()">💡 Hint</button>
+        </div>
+    </div>
+    
+    <!-- Victory Overlay -->
+    <div class="victory-overlay" id="victory-overlay">
+        <div class="victory-content">
+            <div class="victory-title">🎉 Congratulations!</div>
+            <div class="victory-subtitle">You completed the puzzle!</div>
+            <div class="victory-stats" id="victory-stats">Time: 00:00</div>
+            <button class="btn btn-primary" onclick="resetGame()">Play Again</button>
+        </div>
+    </div>
+    
+    <script>
+        // Configuration
+        const GRID_COLS = 4;
+        const GRID_ROWS = 3;
+        const PIECE_WIDTH = 180;
+        const PIECE_HEIGHT = 180;
+        const TAB_SIZE = 25;
+        
+        // Piece edge types: 0 = flat, 1 = tab (out), -1 = blank (in)
+        // Edges: [top, right, bottom, left]
+        const pieceEdges = [];
+        
+        // Generate interlocking edges
+        function generateEdges() {
+            for (let row = 0; row < GRID_ROWS; row++) {
+                for (let col = 0; col < GRID_COLS; col++) {
+                    const edges = [0, 0, 0, 0]; // top, right, bottom, left
+                    
+                    // Top edge
+                    if (row === 0) {
+                        edges[0] = 0; // flat
+                    } else {
+                        // Must be opposite of piece above's bottom
+                        const aboveIndex = (row - 1) * GRID_COLS + col;
+                        edges[0] = -pieceEdges[aboveIndex][2];
+                    }
+                    
+                    // Right edge
+                    if (col === GRID_COLS - 1) {
+                        edges[1] = 0; // flat
+                    } else {
+                        edges[1] = Math.random() > 0.5 ? 1 : -1;
+                    }
+                    
+                    // Bottom edge
+                    if (row === GRID_ROWS - 1) {
+                        edges[2] = 0; // flat
+                    } else {
+                        edges[2] = Math.random() > 0.5 ? 1 : -1;
+                    }
+                    
+                    // Left edge
+                    if (col === 0) {
+                        edges[3] = 0; // flat
+                    } else {
+                        // Must be opposite of piece to left's right
+                        const leftIndex = row * GRID_COLS + (col - 1);
+                        edges[3] = -pieceEdges[leftIndex][1];
+                    }
+                    
+                    pieceEdges.push(edges);
+                }
+            }
+        }
+        
+        // Generate SVG path for a puzzle piece
+        function generatePiecePath(index, width, height) {
+            const edges = pieceEdges[index];
+            const tabSize = TAB_SIZE;
+            const tabWidth = tabSize * 0.8;
+            
+            let path = '';
+            
+            // Start at top-left
+            path += `M 0 0 `;
+            
+            // Top edge
+            if (edges[0] === 0) {
+                path += `L ${width} 0 `;
+            } else {
+                const mid = width / 2;
+                path += `L ${mid - tabWidth} 0 `;
+                if (edges[0] === 1) {
+                    // Tab going up
+                    path += `C ${mid - tabWidth} ${-tabSize * 0.4}, ${mid - tabSize} ${-tabSize}, ${mid} ${-tabSize} `;
+                    path += `C ${mid + tabSize} ${-tabSize}, ${mid + tabWidth} ${-tabSize * 0.4}, ${mid + tabWidth} 0 `;
+                } else {
+                    // Blank going down
+                    path += `C ${mid - tabWidth} ${tabSize * 0.4}, ${mid - tabSize} ${tabSize}, ${mid} ${tabSize} `;
+                    path += `C ${mid + tabSize} ${tabSize}, ${mid + tabWidth} ${tabSize * 0.4}, ${mid + tabWidth} 0 `;
+                }
+                path += `L ${width} 0 `;
+            }
+            
+            // Right edge
+            if (edges[1] === 0) {
+                path += `L ${width} ${height} `;
+            } else {
+                const mid = height / 2;
+                path += `L ${width} ${mid - tabWidth} `;
+                if (edges[1] === 1) {
+                    // Tab going right
+                    path += `C ${width + tabSize * 0.4} ${mid - tabWidth}, ${width + tabSize} ${mid - tabSize}, ${width + tabSize} ${mid} `;
+                    path += `C ${width + tabSize} ${mid + tabSize}, ${width + tabSize * 0.4} ${mid + tabWidth}, ${width} ${mid + tabWidth} `;
+                } else {
+                    // Blank going left
+                    path += `C ${width - tabSize * 0.4} ${mid - tabWidth}, ${width - tabSize} ${mid - tabSize}, ${width - tabSize} ${mid} `;
+                    path += `C ${width - tabSize} ${mid + tabSize}, ${width - tabSize * 0.4} ${mid + tabWidth}, ${width} ${mid + tabWidth} `;
+                }
+                path += `L ${width} ${height} `;
+            }
+            
+            // Bottom edge (right to left)
+            if (edges[2] === 0) {
+                path += `L 0 ${height} `;
+            } else {
+                const mid = width / 2;
+                path += `L ${mid + tabWidth} ${height} `;
+                if (edges[2] === 1) {
+                    // Tab going down
+                    path += `C ${mid + tabWidth} ${height + tabSize * 0.4}, ${mid + tabSize} ${height + tabSize}, ${mid} ${height + tabSize} `;
+                    path += `C ${mid - tabSize} ${height + tabSize}, ${mid - tabWidth} ${height + tabSize * 0.4}, ${mid - tabWidth} ${height} `;
+                } else {
+                    // Blank going up
+                    path += `C ${mid + tabWidth} ${height - tabSize * 0.4}, ${mid + tabSize} ${height - tabSize}, ${mid} ${height - tabSize} `;
+                    path += `C ${mid - tabSize} ${height - tabSize}, ${mid - tabWidth} ${height - tabSize * 0.4}, ${mid - tabWidth} ${height} `;
+                }
+                path += `L 0 ${height} `;
+            }
+            
+            // Left edge (bottom to top)
+            if (edges[3] === 0) {
+                path += `L 0 0 `;
+            } else {
+                const mid = height / 2;
+                path += `L 0 ${mid + tabWidth} `;
+                if (edges[3] === 1) {
+                    // Tab going left
+                    path += `C ${-tabSize * 0.4} ${mid + tabWidth}, ${-tabSize} ${mid + tabSize}, ${-tabSize} ${mid} `;
+                    path += `C ${-tabSize} ${mid - tabSize}, ${-tabSize * 0.4} ${mid - tabWidth}, 0 ${mid - tabWidth} `;
+                } else {
+                    // Blank going right
+                    path += `C ${tabSize * 0.4} ${mid + tabWidth}, ${tabSize} ${mid + tabSize}, ${tabSize} ${mid} `;
+                    path += `C ${tabSize} ${mid - tabSize}, ${tabSize * 0.4} ${mid - tabWidth}, 0 ${mid - tabWidth} `;
+                }
+                path += `L 0 0 `;
+            }
+            
+            path += 'Z';
+            return path;
+        }
+        
+        // Puzzle pieces data
+        const puzzlePiecesData = [
+            {
+                id: 'portfolio',
+                gradient: ['#667eea', '#764ba2'],
+                content: `
+                    <div class="piece-label">Total Portfolio</div>
+                    <div class="piece-value">$4.46M</div>
+                    <div class="piece-sub">47 Accounts</div>
+                `
+            },
+            {
+                id: 'fy2026',
+                gradient: ['#11998e', '#38ef7d'],
+                content: `
+                    <div class="piece-label">FY2026 Performance</div>
+                    <div class="piece-value">$2.33M</div>
+                    <div class="piece-sub">29 Accounts</div>
+                `
+            },
+            {
+                id: 'implementations',
+                gradient: ['#eb3349', '#f45c43'],
+                content: `
+                    <div class="piece-label">Implementations</div>
+                    <div class="piece-value">$1.02M</div>
+                    <div class="piece-sub">14 Accounts • 44%</div>
+                `
+            },
+            {
+                id: 'renewals',
+                gradient: ['#4facfe', '#00f2fe'],
+                content: `
+                    <div class="piece-label">Renewals</div>
+                    <div class="piece-value">$1.30M</div>
+                    <div class="piece-sub">10 Accounts • 56%</div>
+                `
+            },
+            {
+                id: 'upsells',
+                gradient: ['#a18cd1', '#fbc2eb'],
+                content: `
+                    <div class="piece-label">Upsells</div>
+                    <div class="piece-value">$16.7K</div>
+                    <div class="piece-sub">5 Accounts • 1%</div>
+                `
+            },
+            {
+                id: 'health',
+                gradient: ['#96e6a1', '#d4fc79'],
+                content: `
+                    <div class="piece-label" style="color:#2d5a30">Deployment Health</div>
+                    <div class="health-indicators">
+                        <div class="health-dot health-green"><span>40</span><span style="color:#2d5a30">Healthy</span></div>
+                        <div class="health-dot health-yellow"><span>6</span><span style="color:#2d5a30">Watch</span></div>
+                        <div class="health-dot health-orange"><span>1</span><span style="color:#2d5a30">Concern</span></div>
+                    </div>
+                `,
+                textColor: '#2d5a30'
+            },
+            {
+                id: 'initiatives',
+                gradient: ['#ffecd2', '#fcb69f'],
+                content: `
+                    <div class="piece-label" style="color:#8b4513">Key Initiatives</div>
+                    <div class="initiative-grid" style="color:#8b4513">
+                        <div class="initiative-item"><strong>14</strong>New Logos</div>
+                        <div class="initiative-item"><strong>11</strong>QBRs</div>
+                        <div class="initiative-item"><strong>7</strong>Case Studies</div>
+                        <div class="initiative-item"><strong>10</strong>Renewals</div>
+                    </div>
+                `,
+                textColor: '#8b4513'
+            },
+            {
+                id: 'passwordless',
+                gradient: ['#4299E1', '#2B6CB0'],
+                content: `
+                    <div class="piece-label">Passwordless Auth</div>
+                    <div class="piece-value">$3.27M</div>
+                    <div class="piece-sub">19 Accounts</div>
+                `
+            },
+            {
+                id: 'timeclock',
+                gradient: ['#48BB78', '#276749'],
+                content: `
+                    <div class="piece-label">Time Clock</div>
+                    <div class="piece-value">$894K</div>
+                    <div class="piece-sub">25 Accounts</div>
+                `
+            },
+            {
+                id: 'workflows',
+                gradient: ['#9F7AEA', '#6B46C1'],
+                content: `
+                    <div class="piece-label">Workflows Engine</div>
+                    <div class="piece-value">$214K</div>
+                    <div class="piece-sub">5 Accounts</div>
+                `
+            },
+            {
+                id: 'customers1',
+                gradient: ['#f093fb', '#f5576c'],
+                content: `
+                    <div class="piece-label">Reference Customers</div>
+                    <div class="customer-grid">
+                        <span class="customer-tag">Flex</span>
+                        <span class="customer-tag">Juniper</span>
+                        <span class="customer-tag">Illuminate</span>
+                        <span class="customer-tag">Fabuwood</span>
+                        <span class="customer-tag">Chesapeake</span>
+                    </div>
+                `
+            },
+            {
+                id: 'customers2',
+                gradient: ['#f5576c', '#f093fb'],
+                content: `
+                    <div class="piece-label">+ More References</div>
+                    <div class="customer-grid">
+                        <span class="customer-tag">Tracco</span>
+                        <span class="customer-tag">Libertana</span>
+                        <span class="customer-tag">Culligan</span>
+                        <span class="customer-tag">Active Vent.</span>
+                    </div>
+                    <div class="piece-sub" style="margin-top:6px;font-weight:700;">9 Total</div>
+                `
+            }
+        ];
+        
+        // Game state
+        let gameState = {
+            placedPieces: 0,
+            startTime: null,
+            timerInterval: null,
+            isComplete: false,
+            pieces: []
+        };
+        
+        // Initialize particles
+        function createParticles() {
+            const container = document.getElementById('particles');
+            container.innerHTML = '';
+            for (let i = 0; i < 40; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 15 + 's';
+                particle.style.animationDuration = (15 + Math.random() * 10) + 's';
+                particle.style.width = (5 + Math.random() * 10) + 'px';
+                particle.style.height = particle.style.width;
+                container.appendChild(particle);
+            }
+        }
+        
+        // Get board dimensions
+        function getBoardDimensions() {
+            const board = document.getElementById('puzzle-board');
+            const rect = board.getBoundingClientRect();
+            return {
+                width: rect.width,
+                height: rect.height,
+                pieceWidth: rect.width / GRID_COLS,
+                pieceHeight: rect.height / GRID_ROWS
+            };
+        }
+        
+        // Create SVG piece element
+        function createPieceSVG(index, pieceData) {
+            const dims = getBoardDimensions();
+            const baseWidth = dims.pieceWidth;
+            const baseHeight = dims.pieceHeight;
+            
+            // Calculate SVG dimensions including tabs
+            const svgWidth = baseWidth + TAB_SIZE * 2;
+            const svgHeight = baseHeight + TAB_SIZE * 2;
+            
+            const path = generatePiecePath(index, baseWidth, baseHeight);
+            
+            const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            svg.setAttribute('class', 'piece-svg');
+            svg.setAttribute('viewBox', `${-TAB_SIZE} ${-TAB_SIZE} ${svgWidth} ${svgHeight}`);
+            svg.setAttribute('width', svgWidth);
+            svg.setAttribute('height', svgHeight);
+            
+            // Create gradient
+            const gradientId = `gradient-${pieceData.id}`;
+            const defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
+            const gradient = document.createElementNS('http://www.w3.org/2000/svg', 'linearGradient');
+            gradient.setAttribute('id', gradientId);
+            gradient.setAttribute('x1', '0%');
+            gradient.setAttribute('y1', '0%');
+            gradient.setAttribute('x2', '100%');
+            gradient.setAttribute('y2', '100%');
+            
+            const stop1 = document.createElementNS('http://www.w3.org/2000/svg', 'stop');
+            stop1.setAttribute('offset', '0%');
+            stop1.setAttribute('stop-color', pieceData.gradient[0]);
+            
+            const stop2 = document.createElementNS('http://www.w3.org/2000/svg', 'stop');
+            stop2.setAttribute('offset', '100%');
+            stop2.setAttribute('stop-color', pieceData.gradient[1]);
+            
+            gradient.appendChild(stop1);
+            gradient.appendChild(stop2);
+            defs.appendChild(gradient);
+            svg.appendChild(defs);
+            
+            // Create clip path
+            const clipPathId = `clip-${pieceData.id}`;
+            const clipPath = document.createElementNS('http://www.w3.org/2000/svg', 'clipPath');
+            clipPath.setAttribute('id', clipPathId);
+            const clipPathPath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+            clipPathPath.setAttribute('d', path);
+            clipPath.appendChild(clipPathPath);
+            defs.appendChild(clipPath);
+            
+            // Create piece shape
+            const pieceShape = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+            pieceShape.setAttribute('d', path);
+            pieceShape.setAttribute('fill', `url(#${gradientId})`);
+            pieceShape.setAttribute('stroke', 'rgba(255,255,255,0.3)');
+            pieceShape.setAttribute('stroke-width', '2');
+            svg.appendChild(pieceShape);
+            
+            // Create foreignObject for content
+            const fo = document.createElementNS('http://www.w3.org/2000/svg', 'foreignObject');
+            fo.setAttribute('x', '0');
+            fo.setAttribute('y', '0');
+            fo.setAttribute('width', baseWidth);
+            fo.setAttribute('height', baseHeight);
+            fo.setAttribute('clip-path', `url(#${clipPathId})`);
+            
+            const contentDiv = document.createElement('div');
+            contentDiv.className = 'piece-content';
+            contentDiv.innerHTML = pieceData.content;
+            if (pieceData.textColor) {
+                contentDiv.style.color = pieceData.textColor;
+            }
+            fo.appendChild(contentDiv);
+            svg.appendChild(fo);
+            
+            return svg;
+        }
+        
+        // Initialize puzzle board with drop zones
+        function initBoard() {
+            const board = document.getElementById('puzzle-board');
+            const dims = getBoardDimensions();
+            
+            // Clear existing content except SVG defs
+            const existingDefs = board.querySelector('svg');
+            board.innerHTML = '';
+            if (existingDefs) board.appendChild(existingDefs);
+            
+            // Create drop zones
+            for (let row = 0; row < GRID_ROWS; row++) {
+                for (let col = 0; col < GRID_COLS; col++) {
+                    const index = row * GRID_COLS + col;
+                    
+                    const dropZone = document.createElement('div');
+                    dropZone.className = 'drop-zone';
+                    dropZone.dataset.slot = index;
+                    dropZone.style.left = (col * dims.pieceWidth - TAB_SIZE) + 'px';
+                    dropZone.style.top = (row * dims.pieceHeight - TAB_SIZE) + 'px';
+                    dropZone.style.width = (dims.pieceWidth + TAB_SIZE * 2) + 'px';
+                    dropZone.style.height = (dims.pieceHeight + TAB_SIZE * 2) + 'px';
+                    
+                    board.appendChild(dropZone);
+                    
+                    // Create outline hint
+                    const outline = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+                    outline.setAttribute('class', 'slot-outline');
+                    outline.setAttribute('viewBox', `${-TAB_SIZE} ${-TAB_SIZE} ${dims.pieceWidth + TAB_SIZE * 2} ${dims.pieceHeight + TAB_SIZE * 2}`);
+                    outline.style.left = (col * dims.pieceWidth - TAB_SIZE) + 'px';
+                    outline.style.top = (row * dims.pieceHeight - TAB_SIZE) + 'px';
+                    outline.style.width = (dims.pieceWidth + TAB_SIZE * 2) + 'px';
+                    outline.style.height = (dims.pieceHeight + TAB_SIZE * 2) + 'px';
+                    outline.dataset.slot = index;
+                    
+                    const outlinePath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                    outlinePath.setAttribute('d', generatePiecePath(index, dims.pieceWidth, dims.pieceHeight));
+                    outlinePath.setAttribute('fill', 'none');
+                    outlinePath.setAttribute('stroke', 'rgba(255,255,255,0.5)');
+                    outlinePath.setAttribute('stroke-width', '2');
+                    outlinePath.setAttribute('stroke-dasharray', '8,4');
+                    outline.appendChild(outlinePath);
+                    
+                    board.appendChild(outline);
+                }
+            }
+        }
+        
+        // Create puzzle pieces
+        function createPieces() {
+            const piecesArea = document.getElementById('pieces-area');
+            piecesArea.innerHTML = '';
+            gameState.pieces = [];
+            
+            const dims = getBoardDimensions();
+            
+            // Shuffle pieces
+            const shuffledIndices = [...Array(12).keys()].sort(() => Math.random() - 0.5);
+            
+            shuffledIndices.forEach(index => {
+                const pieceData = puzzlePiecesData[index];
+                
+                const piece = document.createElement('div');
+                piece.className = 'puzzle-piece in-tray';
+                piece.id = `piece-${pieceData.id}`;
+                piece.dataset.correctSlot = index;
+                piece.style.width = (dims.pieceWidth + TAB_SIZE * 2) + 'px';
+                piece.style.height = (dims.pieceHeight + TAB_SIZE * 2) + 'px';
+                
+                const svg = createPieceSVG(index, pieceData);
+                piece.appendChild(svg);
+                
+                // Mouse events
+                piece.addEventListener('mousedown', handleMouseDown);
+                
+                // Touch events
+                piece.addEventListener('touchstart', handleTouchStart, { passive: false });
+                
+                piecesArea.appendChild(piece);
+                gameState.pieces.push(piece);
+            });
+        }
+        
+        // Drag handling
+        let draggedPiece = null;
+        let dragOffsetX = 0;
+        let dragOffsetY = 0;
+        let initialX = 0;
+        let initialY = 0;
+        
+        function handleMouseDown(e) {
+            if (this.classList.contains('placed')) return;
+            e.preventDefault();
+            
+            draggedPiece = this;
+            const rect = this.getBoundingClientRect();
+            dragOffsetX = e.clientX - rect.left;
+            dragOffsetY = e.clientY - rect.top;
+            
+            startDrag(e.clientX, e.clientY);
+            
+            document.addEventListener('mousemove', handleMouseMove);
+            document.addEventListener('mouseup', handleMouseUp);
+        }
+        
+        function handleMouseMove(e) {
+            if (!draggedPiece) return;
+            moveDrag(e.clientX, e.clientY);
+        }
+        
+        function handleMouseUp(e) {
+            if (!draggedPiece) return;
+            endDrag(e.clientX, e.clientY);
+            
+            document.removeEventListener('mousemove', handleMouseMove);
+            document.removeEventListener('mouseup', handleMouseUp);
+        }
+        
+        function handleTouchStart(e) {
+            if (this.classList.contains('placed')) return;
+            e.preventDefault();
+            
+            draggedPiece = this;
+            const touch = e.touches[0];
+            const rect = this.getBoundingClientRect();
+            dragOffsetX = touch.clientX - rect.left;
+            dragOffsetY = touch.clientY - rect.top;
+            
+            startDrag(touch.clientX, touch.clientY);
+            
+            document.addEventListener('touchmove', handleTouchMove, { passive: false });
+            document.addEventListener('touchend', handleTouchEnd);
+        }
+        
+        function handleTouchMove(e) {
+            if (!draggedPiece) return;
+            e.preventDefault();
+            const touch = e.touches[0];
+            moveDrag(touch.clientX, touch.clientY);
+        }
+        
+        function handleTouchEnd(e) {
+            if (!draggedPiece) return;
+            const touch = e.changedTouches[0];
+            endDrag(touch.clientX, touch.clientY);
+            
+            document.removeEventListener('touchmove', handleTouchMove);
+            document.removeEventListener('touchend', handleTouchEnd);
+        }
+        
+        function startDrag(clientX, clientY) {
+            if (!gameState.startTime) {
+                startTimer();
+            }
+            
+            draggedPiece.classList.add('dragging');
+            draggedPiece.classList.remove('in-tray');
+            
+            // Move to body for absolute positioning
+            document.body.appendChild(draggedPiece);
+            draggedPiece.style.position = 'fixed';
+            draggedPiece.style.left = (clientX - dragOffsetX) + 'px';
+            draggedPiece.style.top = (clientY - dragOffsetY) + 'px';
+        }
+        
+        function moveDrag(clientX, clientY) {
+            draggedPiece.style.left = (clientX - dragOffsetX) + 'px';
+            draggedPiece.style.top = (clientY - dragOffsetY) + 'px';
+            
+            // Highlight matching drop zone
+            highlightDropZones(clientX, clientY);
+        }
+        
+        function highlightDropZones(clientX, clientY) {
+            const dropZones = document.querySelectorAll('.drop-zone');
+            const outlines = document.querySelectorAll('.slot-outline');
+            
+            dropZones.forEach(zone => zone.classList.remove('highlight'));
+            outlines.forEach(outline => outline.classList.remove('highlight'));
+            
+            const correctSlot = parseInt(draggedPiece.dataset.correctSlot);
+            
+            dropZones.forEach(zone => {
+                const rect = zone.getBoundingClientRect();
+                const centerX = rect.left + rect.width / 2;
+                const centerY = rect.top + rect.height / 2;
+                const distance = Math.sqrt(Math.pow(clientX - centerX, 2) + Math.pow(clientY - centerY, 2));
+                
+                if (distance < rect.width / 2 && !zone.classList.contains('filled')) {
+                    zone.classList.add('highlight');
+                    const slotIndex = parseInt(zone.dataset.slot);
+                    const outline = document.querySelector(`.slot-outline[data-slot="${slotIndex}"]`);
+                    if (outline) outline.classList.add('highlight');
+                }
+            });
+        }
+        
+        function endDrag(clientX, clientY) {
+            draggedPiece.classList.remove('dragging');
+            
+            // Find drop zone
+            const dropZones = document.querySelectorAll('.drop-zone');
+            let targetZone = null;
+            
+            dropZones.forEach(zone => {
+                const rect = zone.getBoundingClientRect();
+                if (clientX >= rect.left && clientX <= rect.right &&
+                    clientY >= rect.top && clientY <= rect.bottom &&
+                    !zone.classList.contains('filled')) {
+                    targetZone = zone;
+                }
+                zone.classList.remove('highlight');
+            });
+            
+            document.querySelectorAll('.slot-outline').forEach(o => o.classList.remove('highlight'));
+            
+            const correctSlot = parseInt(draggedPiece.dataset.correctSlot);
+            
+            if (targetZone) {
+                const targetSlot = parseInt(targetZone.dataset.slot);
+                
+                if (correctSlot === targetSlot) {
+                    // Correct placement!
+                    placePiece(draggedPiece, targetZone);
+                } else {
+                    // Wrong slot
+                    returnToTray(draggedPiece);
+                    shakePiece(draggedPiece);
+                }
+            } else {
+                returnToTray(draggedPiece);
+            }
+            
+            draggedPiece = null;
+        }
+        
+        function placePiece(piece, zone) {
+            const dims = getBoardDimensions();
+            const slotIndex = parseInt(zone.dataset.slot);
+            const row = Math.floor(slotIndex / GRID_COLS);
+            const col = slotIndex % GRID_COLS;
+            
+            piece.classList.add('placed');
+            piece.style.position = 'absolute';
+            piece.style.left = (col * dims.pieceWidth - TAB_SIZE) + 'px';
+            piece.style.top = (row * dims.pieceHeight - TAB_SIZE) + 'px';
+            
+            const board = document.getElementById('puzzle-board');
+            board.appendChild(piece);
+            
+            zone.classList.add('filled');
+            
+            // Hide outline
+            const outline = document.querySelector(`.slot-outline[data-slot="${slotIndex}"]`);
+            if (outline) outline.style.opacity = '0';
+            
+            gameState.placedPieces++;
+            updateProgress();
+            
+            if (gameState.placedPieces === 12) {
+                endGame();
+            }
+        }
+        
+        function returnToTray(piece) {
+            piece.classList.add('in-tray');
+            piece.style.position = 'relative';
+            piece.style.left = '';
+            piece.style.top = '';
+            
+            const piecesArea = document.getElementById('pieces-area');
+            piecesArea.appendChild(piece);
+        }
+        
+        function shakePiece(piece) {
+            piece.style.animation = 'none';
+            piece.offsetHeight;
+            piece.style.animation = 'shake 0.5s ease';
+        }
+        
+        // Progress
+        function updateProgress() {
+            const progress = (gameState.placedPieces / 12) * 100;
+            document.getElementById('progress-fill').style.width = progress + '%';
+            document.getElementById('progress-text').textContent = Math.round(progress) + '% Complete';
+            document.getElementById('pieces-placed').textContent = gameState.placedPieces;
+        }
+        
+        // Timer
+        function startTimer() {
+            gameState.startTime = Date.now();
+            gameState.timerInterval = setInterval(updateTimer, 1000);
+        }
+        
+        function updateTimer() {
+            if (!gameState.startTime) return;
+            const elapsed = Math.floor((Date.now() - gameState.startTime) / 1000);
+            const minutes = Math.floor(elapsed / 60).toString().padStart(2, '0');
+            const seconds = (elapsed % 60).toString().padStart(2, '0');
+            document.getElementById('timer').textContent = `${minutes}:${seconds}`;
+        }
+        
+        function stopTimer() {
+            if (gameState.timerInterval) {
+                clearInterval(gameState.timerInterval);
+            }
+        }
+        
+        // End game
+        function endGame() {
+            gameState.isComplete = true;
+            stopTimer();
+            
+            const elapsed = Math.floor((Date.now() - gameState.startTime) / 1000);
+            const minutes = Math.floor(elapsed / 60).toString().padStart(2, '0');
+            const seconds = (elapsed % 60).toString().padStart(2, '0');
+            
+            document.getElementById('victory-stats').textContent = `Time: ${minutes}:${seconds}`;
+            
+            createConfetti();
+            
+            setTimeout(() => {
+                document.getElementById('victory-overlay').classList.add('show');
+            }, 500);
+        }
+        
+        // Confetti
+        function createConfetti() {
+            const colors = ['#FFB5B5', '#FFDAB9', '#FFE5B4', '#B5EAD7', '#BFDFFF', '#E0BBE4', '#FFC8DD', '#FFD700'];
+            
+            for (let i = 0; i < 150; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.style.left = Math.random() * 100 + 'vw';
+                    confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                    confetti.style.width = (5 + Math.random() * 10) + 'px';
+                    confetti.style.height = confetti.style.width;
+                    confetti.style.borderRadius = Math.random() > 0.5 ? '50%' : '0';
+                    confetti.style.animationDuration = (2 + Math.random() * 2) + 's';
+                    document.body.appendChild(confetti);
+                    
+                    setTimeout(() => confetti.remove(), 4000);
+                }, i * 20);
+            }
+        }
+        
+        // Shuffle
+        function shufflePieces() {
+            const piecesArea = document.getElementById('pieces-area');
+            const pieces = Array.from(piecesArea.querySelectorAll('.puzzle-piece:not(.placed)'));
+            
+            pieces.sort(() => Math.random() - 0.5);
+            pieces.forEach(piece => piecesArea.appendChild(piece));
+        }
+        
+        // Hint
+        function showHint() {
+            const unplacedPieces = document.querySelectorAll('.puzzle-piece:not(.placed)');
+            if (unplacedPieces.length === 0) return;
+            
+            const randomPiece = unplacedPieces[Math.floor(Math.random() * unplacedPieces.length)];
+            const correctSlot = parseInt(randomPiece.dataset.correctSlot);
+            const outline = document.querySelector(`.slot-outline[data-slot="${correctSlot}"]`);
+            
+            randomPiece.style.filter = 'brightness(1.3) drop-shadow(0 0 20px rgba(181, 234, 215, 1))';
+            if (outline) {
+                outline.style.opacity = '0.8';
+                outline.style.filter = 'drop-shadow(0 0 15px rgba(181, 234, 215, 1))';
+            }
+            
+            setTimeout(() => {
+                randomPiece.style.filter = '';
+                if (outline) {
+                    outline.style.opacity = '';
+                    outline.style.filter = '';
+                }
+            }, 2500);
+        }
+        
+        // Reset
+        function resetGame() {
+            document.getElementById('victory-overlay').classList.remove('show');
+            
+            // Clear edges and regenerate
+            pieceEdges.length = 0;
+            generateEdges();
+            
+            gameState = {
+                placedPieces: 0,
+                startTime: null,
+                timerInterval: null,
+                isComplete: false,
+                pieces: []
+            };
+            
+            document.getElementById('timer').textContent = '00:00';
+            updateProgress();
+            
+            initBoard();
+            createPieces();
+        }
+        
+        // Add shake animation
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes shake {
+                0%, 100% { transform: translateX(0); }
+                20% { transform: translateX(-8px) rotate(-2deg); }
+                40% { transform: translateX(8px) rotate(2deg); }
+                60% { transform: translateX(-8px) rotate(-2deg); }
+                80% { transform: translateX(8px) rotate(2deg); }
+            }
+        `;
+        document.head.appendChild(style);
+        
+        // Window resize handler
+        let resizeTimeout;
+        window.addEventListener('resize', () => {
+            clearTimeout(resizeTimeout);
+            resizeTimeout = setTimeout(() => {
+                if (!gameState.isComplete) {
+                    // Re-initialize with new dimensions
+                    const placedCount = gameState.placedPieces;
+                    pieceEdges.length = 0;
+                    generateEdges();
+                    initBoard();
+                    createPieces();
+                    // Note: This resets the game on resize - could be improved
+                }
+            }, 250);
+        });
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            createParticles();
+            generateEdges();
+            initBoard();
+            createPieces();
+        });
+    </script>
+</body>
+</html>
