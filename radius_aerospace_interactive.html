@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Radius Aerospace — Go-Live on Oloid</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --void:#06101C; --panel:#0B1A2E; --panel2:#0E2138; --line:#1C3A57;
+    --ink:#EAF3FB; --muted:#86A0B8; --hud:#2FE7C8; --signal:#54A6FF; --gold:#F5B73C;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    background:var(--void); color:var(--ink);
+    font-family:"Inter",system-ui,Arial,sans-serif;
+    padding:24px; min-height:100vh; display:grid; place-items:center; overflow-x:hidden;
+  }
+  .frame{
+    position:relative; width:100%; max-width:940px; border:1px solid var(--line);
+    border-radius:18px; padding:clamp(22px,4vw,42px); overflow:hidden;
+    background:
+      radial-gradient(120% 80% at 82% -12%, rgba(84,166,255,.12), transparent 58%),
+      radial-gradient(100% 60% at -12% 112%, rgba(47,231,200,.09), transparent 55%),
+      linear-gradient(180deg,#0B1A2E,#07121F);
+    box-shadow:0 30px 80px -30px rgba(0,0,0,.8), inset 0 1px 0 rgba(255,255,255,.03);
+  }
+  .frame::before{
+    content:""; position:absolute; inset:0; pointer-events:none; opacity:.5;
+    background-image:
+      linear-gradient(rgba(28,58,87,.30) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(28,58,87,.30) 1px, transparent 1px);
+    background-size:46px 46px;
+    -webkit-mask:radial-gradient(130% 100% at 50% 0%, #000, transparent 82%);
+    mask:radial-gradient(130% 100% at 50% 0%, #000, transparent 82%);
+  }
+  .reticle{position:absolute;width:16px;height:16px;border:2px solid var(--hud);opacity:.8;pointer-events:none;z-index:3}
+  .reticle.tl{top:11px;left:11px;border-right:0;border-bottom:0}
+  .reticle.tr{top:11px;right:11px;border-left:0;border-bottom:0}
+  .reticle.bl{bottom:11px;left:11px;border-right:0;border-top:0}
+  .reticle.br{bottom:11px;right:11px;border-left:0;border-top:0}
+
+  .statusbar{
+    position:relative; z-index:2; display:flex; align-items:center; gap:12px; flex-wrap:wrap;
+    font-family:"JetBrains Mono",monospace; font-size:11px; letter-spacing:.18em;
+    text-transform:uppercase; color:var(--muted); padding-bottom:20px;
+  }
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--hud);box-shadow:0 0 0 0 rgba(47,231,200,.6);animation:pulse 2.2s infinite}
+  .statusbar .sep{flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
+  .statusbar b{color:var(--hud);font-weight:700}
+
+  .hero{position:relative;z-index:2;padding:6px 0 14px}
+  .radar{
+    position:absolute;top:-92px;right:-70px;width:380px;height:380px;border-radius:50%;
+    pointer-events:none;opacity:.55;z-index:-1;
+    background:
+      repeating-radial-gradient(circle, transparent 0 39px, rgba(47,231,200,.07) 40px 41px),
+      conic-gradient(from 0deg, rgba(47,231,200,0) 0deg, rgba(47,231,200,.20) 58deg, rgba(47,231,200,0) 92deg);
+    -webkit-mask:radial-gradient(circle, #000 58%, transparent 72%);
+    mask:radial-gradient(circle, #000 58%, transparent 72%);
+    animation:sweep 7s linear infinite;
+  }
+  .eyebrow{font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.32em;text-transform:uppercase;color:var(--hud);margin:0 0 14px}
+  h1{
+    font-family:"Chakra Petch",sans-serif;font-weight:700;letter-spacing:-.01em;line-height:.98;
+    font-size:clamp(2.5rem,7vw,4.4rem);margin:0;color:var(--ink);
+    text-shadow:0 0 40px rgba(47,231,200,.16);
+  }
+  h1 .live{display:block;font-size:clamp(.9rem,2vw,1.05rem);letter-spacing:.28em;color:var(--signal);font-family:"JetBrains Mono",monospace;font-weight:500;margin-top:14px}
+  .sub{max-width:50ch;color:var(--muted);font-size:clamp(.95rem,1.6vw,1.08rem);line-height:1.55;margin:16px 0 0}
+  .sub b{color:var(--ink);font-weight:600}
+  .chip{
+    margin-top:18px;display:inline-flex;align-items:center;gap:8px;cursor:pointer;
+    font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--muted);background:rgba(84,166,255,.06);border:1px solid var(--line);
+    border-radius:999px;padding:8px 14px;transition:.2s
+  }
+  .chip:hover{color:var(--ink);border-color:var(--signal);background:rgba(84,166,255,.12)}
+
+  .section-tag{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.26em;text-transform:uppercase;color:var(--muted);margin:34px 0 14px;position:relative;z-index:2}
+
+  .telemetry{position:relative;z-index:2;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .gauge{
+    text-align:left;cursor:pointer;font-family:inherit;color:inherit;
+    background:linear-gradient(180deg,var(--panel2),#0A1B2E);border:1px solid var(--line);
+    border-radius:14px;padding:20px 18px 16px;position:relative;overflow:hidden;transition:transform .22s,border-color .22s,box-shadow .22s
+  }
+  .gauge:hover{transform:translateY(-5px);border-color:var(--hud);box-shadow:0 18px 40px -20px rgba(47,231,200,.5)}
+  .gauge::after{content:"";position:absolute;left:18px;right:18px;bottom:0;height:3px;border-radius:3px 3px 0 0;background:linear-gradient(90deg,var(--hud),transparent);opacity:.7}
+  .g-label{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+  .g-num{font-family:"JetBrains Mono",monospace;font-weight:700;font-size:clamp(2.1rem,5.2vw,3.1rem);line-height:1;margin:14px 0 4px;color:var(--ink);font-variant-numeric:tabular-nums}
+  .g-num .plus{color:var(--hud)}
+  .g-unit{font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.1em;color:var(--hud)}
+  .g-hint{margin-top:14px;font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);opacity:.7;transition:.2s}
+  .gauge:hover .g-hint{opacity:1;color:var(--hud)}
+
+  .seals{position:relative;z-index:2;display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+  .seal{position:relative;text-align:left;cursor:pointer;font-family:inherit;color:inherit;border-radius:14px;padding:18px 20px;border:1px solid var(--line);background:var(--panel2);transition:transform .22s,border-color .22s,box-shadow .22s;display:flex;align-items:center;gap:16px;overflow:hidden}
+  .seal:hover{transform:translateY(-4px)}
+  .seal.gold{border-color:rgba(245,183,60,.4);background:linear-gradient(180deg,#1A1B14,#0E1322)}
+  .seal.gold:hover{border-color:var(--gold);box-shadow:0 18px 40px -22px rgba(245,183,60,.55)}
+  .seal.teal:hover{border-color:var(--hud);box-shadow:0 18px 40px -22px rgba(47,231,200,.5)}
+  .emblem{flex:none;width:50px;height:50px;border-radius:50%;display:grid;place-items:center;font-family:"Chakra Petch",sans-serif;font-weight:700;font-size:13px;letter-spacing:.04em}
+  .seal.gold .emblem{color:var(--gold);border:2px solid rgba(245,183,60,.5);box-shadow:0 0 24px -4px rgba(245,183,60,.5) inset}
+  .seal.teal .emblem{color:var(--hud);border:2px solid rgba(47,231,200,.5);box-shadow:0 0 24px -4px rgba(47,231,200,.5) inset}
+  .seal .t1{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+  .seal .t2{font-family:"Chakra Petch",sans-serif;font-weight:700;font-size:clamp(1rem,2.4vw,1.25rem);margin-top:4px;color:var(--ink);line-height:1.05}
+
+  .missions{position:relative;z-index:2;display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+  .mission{text-align:left;cursor:pointer;font-family:inherit;color:inherit;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:20px;transition:transform .22s,border-color .22s,box-shadow .22s}
+  .mission:hover{transform:translateY(-4px);border-color:var(--signal);box-shadow:0 18px 40px -22px rgba(84,166,255,.5)}
+  .m-tag{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--signal)}
+  .m-title{font-family:"Chakra Petch",sans-serif;font-weight:600;font-size:1.15rem;margin:10px 0 8px;color:var(--ink)}
+  .m-desc{color:var(--muted);font-size:.9rem;line-height:1.5}
+  .m-more{margin-top:12px;font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+  .mission:hover .m-more{color:var(--signal)}
+
+  footer{position:relative;z-index:2;margin-top:34px;padding-top:22px;border-top:1px solid var(--line)}
+  .thanks{font-family:"Chakra Petch",sans-serif;font-weight:500;font-size:clamp(1.05rem,2.2vw,1.3rem);color:var(--ink);line-height:1.35;max-width:46ch}
+  .thanks span{color:var(--hud)}
+  .sig{margin-top:18px;font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.06em;color:var(--muted);line-height:1.7}
+  .sig b{color:var(--ink);font-weight:700;letter-spacing:.1em}
+  .sig .brand{color:var(--hud)}
+
+  /* modal */
+  .overlay{position:fixed;inset:0;z-index:60;display:none;place-items:center;padding:22px;
+    background:rgba(3,9,17,.82);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+  .overlay.open{display:grid;animation:fade .25s ease}
+  .modal{position:relative;width:100%;max-width:540px;background:linear-gradient(180deg,#0E2138,#0A1726);
+    border:1px solid var(--hud);border-radius:18px;padding:30px;box-shadow:0 40px 100px -30px rgba(0,0,0,.9),0 0 60px -20px rgba(47,231,200,.35);animation:slide .3s cubic-bezier(.2,.8,.2,1)}
+  .modal .reticle{opacity:.7}
+  .m-eyebrow{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.26em;text-transform:uppercase;color:var(--hud);margin:0 0 12px}
+  .m-h{font-family:"Chakra Petch",sans-serif;font-weight:700;font-size:1.5rem;margin:0 0 14px;color:var(--ink);line-height:1.1}
+  .m-stat{font-family:"JetBrains Mono",monospace;font-weight:700;font-size:2.4rem;color:var(--hud);margin:0 0 10px;line-height:1}
+  .m-body{color:#C4D6E6;font-size:1rem;line-height:1.62;margin:0}
+  .close{position:absolute;top:16px;right:16px;width:34px;height:34px;border-radius:9px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer;font-size:18px;line-height:1;transition:.2s}
+  .close:hover{color:var(--ink);border-color:var(--hud)}
+
+  button:focus-visible,.chip:focus-visible{outline:2px solid var(--hud);outline-offset:3px}
+
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(47,231,200,.55)}70%{box-shadow:0 0 0 9px rgba(47,231,200,0)}100%{box-shadow:0 0 0 0 rgba(47,231,200,0)}}
+  @keyframes sweep{to{transform:rotate(360deg)}}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  @keyframes slide{from{opacity:0;transform:translateY(16px) scale(.98)}to{opacity:1;transform:none}}
+
+  @media (max-width:680px){
+    .telemetry,.seals,.missions{grid-template-columns:1fr}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .radar{animation:none}.dot{animation:none}
+    .gauge,.seal,.mission{transition:none}
+    .overlay.open,.modal{animation:none}
+  }
+</style>
+</head>
+<body>
+  <main class="frame" role="article" aria-label="Radius Aerospace go-live announcement">
+    <span class="reticle tl"></span><span class="reticle tr"></span><span class="reticle bl"></span><span class="reticle br"></span>
+
+    <div class="statusbar">
+      <span class="dot"></span><span><b>LIVE</b> · SYSTEMS NOMINAL</span>
+      <span class="sep"></span>
+      <span>GO-LIVE&nbsp;//&nbsp;MAR&nbsp;03</span>
+    </div>
+
+    <header class="hero">
+      <div class="radar" aria-hidden="true"></div>
+      <p class="eyebrow">Go-Live Confirmed · Oloid Passwordless Windows</p>
+      <h1>RADIUS AEROSPACE<span class="live">NOW FLYING ON OLOID</span></h1>
+      <p class="sub">Passwordless, individually-traceable access is live across the production floor — and <b>2 weeks ahead of schedule</b>, in time for their compliance audit.</p>
+      <button class="chip" data-key="radius" aria-haspopup="dialog">▸ Who is Radius Aerospace?</button>
+    </header>
+
+    <p class="section-tag">// Live Telemetry · since Mar 03</p>
+    <div class="telemetry">
+      <button class="gauge" data-key="users" aria-haspopup="dialog">
+        <div class="g-label">Active Users</div>
+        <div class="g-num"><span data-target="250">0</span><span class="plus">+</span></div>
+        <div class="g-unit">FRONTLINE / AUTHENTICATED</div>
+        <div class="g-hint">▸ tap for detail</div>
+      </button>
+      <button class="gauge" data-key="endpoints" aria-haspopup="dialog">
+        <div class="g-label">Endpoints</div>
+        <div class="g-num"><span data-target="95">0</span></div>
+        <div class="g-unit">SHARED WINDOWS DEVICES</div>
+        <div class="g-hint">▸ tap for detail</div>
+      </button>
+      <button class="gauge" data-key="transactions" aria-haspopup="dialog">
+        <div class="g-label">Transactions</div>
+        <div class="g-num"><span data-target="115000">0</span></div>
+        <div class="g-unit">AUTHENTICATIONS LOGGED</div>
+        <div class="g-hint">▸ tap for detail</div>
+      </button>
+    </div>
+
+    <div class="seals">
+      <button class="seal gold" data-key="compliance" aria-haspopup="dialog">
+        <div class="emblem">CMMC</div>
+        <div><div class="t1">Compliance Status</div><div class="t2">Audit-Ready</div></div>
+      </button>
+      <button class="seal teal" data-key="delivery" aria-haspopup="dialog">
+        <div class="emblem">+2W</div>
+        <div><div class="t1">Delivery</div><div class="t2">2 Weeks Ahead</div></div>
+      </button>
+    </div>
+
+    <p class="section-tag">// Mission Brief</p>
+    <div class="missions">
+      <button class="mission" data-key="why" aria-haspopup="dialog">
+        <div class="m-tag">Why Oloid</div>
+        <div class="m-title">Kill the shared account</div>
+        <div class="m-desc">CMMC required individual, traceable logins on the floor — fast, and inside their on-prem AD world.</div>
+        <div class="m-more">▸ read brief</div>
+      </button>
+      <button class="mission" data-key="what" aria-haspopup="dialog">
+        <div class="m-tag">What We Delivered</div>
+        <div class="m-title">Badge + PIN, in production</div>
+        <div class="m-desc">Oloid Passwordless Windows across 95 endpoints, used daily by 250+ workers.</div>
+        <div class="m-more">▸ read brief</div>
+      </button>
+    </div>
+
+    <footer>
+      <p class="thanks">Always thankful for the excellent collaboration and great teamwork across <span>Oloid</span> — and to the proactive team at Radius Aerospace.</p>
+      <div class="sig"><b>AKASH KAKKAR</b><br>Professional Services · <span class="brand">OLOID</span><br>Frictionless | Secure · Passwordless Authentication</div>
+    </footer>
+  </main>
+
+  <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <div class="modal">
+      <span class="reticle tl"></span><span class="reticle tr"></span><span class="reticle bl"></span><span class="reticle br"></span>
+      <button class="close" id="closeBtn" aria-label="Close">✕</button>
+      <p class="m-eyebrow" id="mEyebrow">Detail</p>
+      <p class="m-stat" id="mStat" style="display:none"></p>
+      <h2 class="m-h" id="mTitle">Title</h2>
+      <p class="m-body" id="mBody">Body</p>
+    </div>
+  </div>
+
+<script>
+  var DATA = {
+    radius:{eyebrow:"Customer Profile",title:"Radius Aerospace",body:"Radius builds aircraft and aerospace structures, components and assemblies for top-tier OEMs across civil, military and business-jet markets, plus the industrial gas turbine market. Headquartered in Hot Springs, Arkansas, they run nearly a million square feet of manufacturing and almost 1,000 people across the U.S. and U.K. — producing parts for next-generation engine programs including the GTF, LEAP and F-135."},
+    users:{eyebrow:"Telemetry · Active Users",stat:"250+",title:"Individually authenticated",body:"Over 250 frontline workers now sign in individually with Badge + PIN. No more shared accounts — every login is tied to a person, which is exactly what CMMC traceability demands."},
+    endpoints:{eyebrow:"Telemetry · Endpoints",stat:"95",title:"Shared devices, secured",body:"95 shared Windows devices across the production floor, each protected with passwordless badge-tap access — fast for the worker, locked down for the auditor."},
+    transactions:{eyebrow:"Telemetry · Transactions",stat:"115,000",title:"Every login, logged",body:"115,000 individual authentications since Go-Live on March 3 — each one captured and audit-traceable. That is daily, real-world adoption, not a pilot."},
+    compliance:{eyebrow:"Compliance · CMMC",title:"Not a box-ticking exercise",body:"For Radius, compliance is mission-critical. Serving the Department of Defense, commercial aerospace and industrial gas turbine programs, replacing shared logins with individual, traceable access was non-negotiable for their CMMC audit."},
+    delivery:{eyebrow:"Delivery · Status",stat:"+2 WEEKS",title:"Ahead of the deadline, to plan",body:"Delivered 2 weeks ahead of the deadline and exactly to plan — putting compliant, individual authentication into production in time for the audit. A proactive implementation, with a proactive partner in Radius."},
+    why:{eyebrow:"Mission Brief · Why Oloid",title:"Kill the shared account",body:"As a defense and aerospace manufacturer, Radius needed secure, individual authentication for frontline workers to meet CMMC requirements ahead of an audit. They run an on-prem AD environment, and Oloid delivered a flexible solution that worked within it — meeting their compliance and traceability needs while deploying immediately."},
+    what:{eyebrow:"Mission Brief · What We Delivered",title:"Badge + PIN, in production",body:"Oloid Passwordless for shared Windows devices using Badge + PIN — fully operational across 95 endpoints and used daily by 250+ frontline workers. Each worker authenticates individually with a quick badge tap and PIN. 115,000 transactions and counting."}
+  };
+
+  var overlay=document.getElementById('overlay'), closeBtn=document.getElementById('closeBtn'), lastFocus=null;
+  function openModal(key){
+    var d=DATA[key]; if(!d) return;
+    document.getElementById('mEyebrow').textContent=d.eyebrow;
+    var s=document.getElementById('mStat');
+    if(d.stat){s.textContent=d.stat;s.style.display='block';}else{s.style.display='none';}
+    document.getElementById('mTitle').textContent=d.title;
+    document.getElementById('mBody').textContent=d.body;
+    lastFocus=document.activeElement; overlay.classList.add('open'); closeBtn.focus();
+  }
+  function closeModal(){overlay.classList.remove('open'); if(lastFocus)lastFocus.focus();}
+  document.querySelectorAll('[data-key]').forEach(function(el){
+    el.addEventListener('click',function(){openModal(el.getAttribute('data-key'));});
+  });
+  closeBtn.addEventListener('click',closeModal);
+  overlay.addEventListener('click',function(e){if(e.target===overlay)closeModal();});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&overlay.classList.contains('open'))closeModal();});
+
+  // count-up
+  var reduce=window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+  function fmt(n){return n.toLocaleString('en-US');}
+  function run(el){
+    var target=+el.getAttribute('data-target');
+    if(reduce){el.textContent=fmt(target);return;}
+    var start=null,dur=1400;
+    function step(ts){
+      if(!start)start=ts; var p=Math.min((ts-start)/dur,1);
+      var eased=1-Math.pow(1-p,3);
+      el.textContent=fmt(Math.floor(eased*target));
+      if(p<1)requestAnimationFrame(step); else el.textContent=fmt(target);
+    }
+    requestAnimationFrame(step);
+  }
+  var nums=document.querySelectorAll('[data-target]'), started=false;
+  function go(){if(started)return;started=true;nums.forEach(run);}
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){go();io.disconnect();}});},{threshold:.4});
+    io.observe(document.querySelector('.telemetry'));
+  }else{go();}
+  window.addEventListener('load',function(){setTimeout(go,400);});
+</script>
+</body>
+</html>
